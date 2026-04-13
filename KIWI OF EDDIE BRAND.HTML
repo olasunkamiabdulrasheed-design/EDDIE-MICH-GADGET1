@@ -1,0 +1,1237 @@
+
+html_content = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Eiddie Mich Gadget Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/EDDIE BRAND.CSS">
+  <style>
+    /* Admin Panel Styles */
+    .admin-btn {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        background: #333;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 30px;
+        cursor: pointer;
+        z-index: 999;
+        font-size: 14px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .admin-btn:hover {
+        background: #555;
+        transform: scale(1.05);
+    }
+
+    /* Login Modal */
+    .login-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.8);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .login-modal.show {
+        display: flex;
+    }
+    
+    .login-content {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        padding: 40px;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 400px;
+        border: 2px solid gold;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    
+    .login-content h2 {
+        color: gold;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+    }
+    
+    .login-input {
+        width: 100%;
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid #444;
+        background: #0f0f23;
+        color: white;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+    
+    .login-input:focus {
+        outline: none;
+        border-color: gold;
+    }
+    
+    .login-submit {
+        width: 100%;
+        padding: 15px;
+        background: gold;
+        color: #000;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .login-submit:hover {
+        background: #ffd700;
+        transform: translateY(-2px);
+    }
+    
+    .login-error {
+        color: #ff4444;
+        text-align: center;
+        margin-top: 15px;
+        display: none;
+    }
+
+    /* Admin Dashboard */
+    .admin-dashboard {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+        z-index: 9999;
+        overflow-y: auto;
+    }
+    
+    .admin-dashboard.show {
+        display: block;
+    }
+    
+    .admin-header {
+        background: rgba(0,0,0,0.3);
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid gold;
+    }
+    
+    .admin-header h1 {
+        color: gold;
+        margin: 0;
+    }
+    
+    .admin-close {
+        background: #ff4444;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    
+    .admin-container {
+        padding: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .admin-section {
+        background: rgba(255,255,255,0.05);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid #333;
+    }
+    
+    .admin-section h2 {
+        color: gold;
+        margin-bottom: 25px;
+        font-size: 24px;
+    }
+    
+    .admin-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .admin-form input, .admin-form select {
+        padding: 15px;
+        border: 1px solid #444;
+        background: #0f0f23;
+        color: white;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+    
+    .admin-form input:focus, .admin-form select:focus {
+        outline: none;
+        border-color: gold;
+    }
+    
+    .admin-form .full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .admin-btn-primary {
+        background: gold;
+        color: #000;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        grid-column: 1 / -1;
+        justify-self: center;
+        margin-top: 10px;
+    }
+    
+    .admin-btn-primary:hover {
+        background: #ffd700;
+    }
+    
+    /* Product List in Admin */
+    .admin-product-list {
+        display: grid;
+        gap: 15px;
+    }
+    
+    .admin-product-item {
+        background: rgba(0,0,0,0.3);
+        padding: 20px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #333;
+    }
+    
+    .admin-product-info {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .admin-product-info img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    
+    .admin-product-details h4 {
+        color: white;
+        margin: 0 0 5px 0;
+    }
+    
+    .admin-product-details p {
+        color: #888;
+        margin: 0;
+        font-size: 14px;
+    }
+    
+    .admin-product-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .admin-btn-edit {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+    
+    .admin-btn-delete {
+        background: #ff4444;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+    
+    .success-message {
+        background: #4CAF50;
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .admin-form {
+            grid-template-columns: 1fr;
+        }
+        
+        .admin-header {
+            padding: 15px 20px;
+        }
+        
+        .admin-container {
+            padding: 20px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+    <!-- ADMIN ACCESS BUTTON -->
+    <button class="admin-btn" onclick="openAdminLogin()">🔐 Admin</button>
+    
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-content">
+            <h2>🔐 Admin Access</h2>
+            <input type="password" id="adminPassword" class="login-input" placeholder="Enter Admin Password">
+            <button class="login-submit" onclick="checkPassword()">Access Dashboard</button>
+            <p class="login-error" id="loginError">❌ Incorrect Password!</p>
+        </div>
+    </div>
+    
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="admin-dashboard">
+        <div class="admin-header">
+            <h1>⚡ Admin Dashboard</h1>
+            <button class="admin-close" onclick="closeAdmin()">Logout</button>
+        </div>
+        
+        <div class="admin-container">
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message">
+                ✅ Product added successfully!
+            </div>
+            
+            <!-- Add Product Section -->
+            <div class="admin-section">
+                <h2>➕ Add New Product</h2>
+                <form class="admin-form" id="addProductForm">
+                    <input type="text" id="productName" placeholder="Product Name *" required>
+                    <input type="text" id="productSubtitle" placeholder="Subtitle (e.g., Brand New 128GB)">
+                    <input type="number" id="productPrice" placeholder="Price (USD) *" required>
+                    <input type="file" id="productImage" accept="image/*" required>
+                    <input type="text" id="productImageURL" placeholder="Or enter Image URL">
+                    <select id="productCategory">
+                        <option value="phone">📱 Phone</option>
+                        <option value="laptop">💻 Laptop</option>
+                        <option value="accessory">🎧 Accessory</option>
+                        <option value="other">📦 Other</option>
+                    </select>
+                    <button type="submit" class="admin-btn-primary">Add Product</button>
+                </form>
+            </div>
+            
+            <!-- Manage Products Section -->
+            <div class="admin-section">
+                <h2>📦 Manage Products</h2>
+                <div id="adminProductList" class="admin-product-list">
+                    <!-- Products will be loaded here dynamically -->
+                </div>
+            </div>
+            
+            <!-- Store Stats -->
+            <div class="admin-section">
+                <h2>📊 Store Statistics</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                    <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: gold; font-size: 36px; margin: 0;" id="totalProducts">0</h3>
+                        <p style="color: #888; margin: 5px 0 0 0;">Total Products</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: #4CAF50; font-size: 36px; margin: 0;" id="totalValue">$0</h3>
+                        <p style="color: #888; margin: 5px 0 0 0;">Inventory Value</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">Eiddie Mich Gadget</div>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#products">Shop</a></li>
+            <li><a href="#" id="contactLink">Contact</a></li>
+        </ul>
+        <div class="overlay"></div>
+    </nav>
+
+    <!-- CART ICON -->
+    <div id="cart">
+        <span id="cartIcon">🛒</span>
+        <span id="cartCount">0</span>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div id="cartSidebar">
+        <h2>
+            Your Cart
+            <span class="close-cart">&times;</span>
+        </h2>
+        <ul id="cartItems"></ul>
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cartTotal">$0.00</span>
+        </div>
+        <button id="checkoutBtn">Proceed to Checkout</button>
+    </div>
+
+    <!-- PAYMENT MODAL -->
+    <div id="paymentModal" class="payment-modal">
+        <div class="payment-content">
+            <span class="close-payment">&times;</span>
+            <h2>💳 Bank Transfer Payment</h2>
+            
+            <div class="total-amount">
+                <p>Total Amount to Pay:</p>
+                <h3 id="paymentTotal">$0.00</h3>
+            </div>
+            
+            <div class="bank-details">
+                <h3>🏦 Bank Account Details</h3>
+                <div class="bank-info-row">
+                    <span class="bank-info-label">Bank Name:</span>
+                    <div class="bank-info-value">
+                        <span id="bankName">PalmPay</span>
+                        <button class="copy-btn" onclick="copyToClipboard('bankName')">Copy</button>
+                    </div>
+                </div>
+                <div class="bank-info-row">
+                    <span class="bank-info-label">Account Number:</span>
+                    <div class="bank-info-value">
+                        <span id="accountNumber">9114725046</span>
+                        <button class="copy-btn" onclick="copyToClipboard('accountNumber')">Copy</button>
+                    </div>
+                </div>
+                <div class="bank-info-row">
+                    <span class="bank-info-label">Account Name:</span>
+                    <div class="bank-info-value">
+                        <span id="accountName">EIDDIE MICH GADGET STORE</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bank-details">
+                <h3>🏦 Bank Account Details</h3>
+                <div class="bank-info-row">
+                    <span class="bank-info-label">Bank Name:</span>
+                    <div class="bank-info-value">
+                        <span id="bankName2">Chipper Cash</span>
+                        <button class="copy-btn" onclick="copyToClipboard('bankName2')">Copy</button>
+                    </div>
+                </div>
+                <div class="bank-info-row">
+                    <span class="bank-info-label">Account Number:</span>
+                    <div class="bank-info-value">
+                        <span id="accountNumber2">9114725046</span>
+                        <button class="copy-btn" onclick="copyToClipboard('accountNumber2')">Copy</button>
+                    </div>
+                </div>
+                <div class="bank-info-row">
+                    <span class="bank-info-label">Account Name:</span>
+                    <div class="bank-info-value">
+                        <span id="accountName2">EIDDIE MICH GADGET STORE</span>
+                    </div>
+                </div>
+            </div>
+            
+            <p style="color: #ccc; font-size: 13px; text-align: center; margin-bottom: 15px;">
+                Please make the transfer and upload your receipt below
+            </p>
+            
+            <div class="receipt-section">
+                <h3>📤 Upload Payment Receipt</h3>
+                <div class="upload-area" onclick="document.getElementById('receiptInput').click()">
+                    <div style="font-size: 40px; margin-bottom: 10px;">📄</div>
+                    <p>Click to upload receipt screenshot</p>
+                    <p style="font-size: 12px; margin-top: 5px;">(Supported: JPG, PNG, PDF)</p>
+                </div>
+                <input type="file" id="receiptInput" accept="image/*,.pdf" onchange="handleReceiptUpload(event)">
+                
+                <div id="receiptPreview" class="receipt-preview">
+                    <img id="receiptImage" src="" alt="Receipt Preview">
+                    <button onclick="removeReceipt()">Remove Receipt</button>
+                </div>
+            </div>
+            
+            <div class="customer-details">
+                <input type="text" id="customerName" placeholder="Your Full Name *" required>
+                <input type="tel" id="customerPhone" placeholder="Your Phone Number *" required>
+                <input type="email" id="customerEmail" placeholder="Your Email Address">
+                <input type="text" id="deliveryAddress" placeholder="Delivery Address *" required>
+            </div>
+            
+            <button id="submitOrderBtn" class="submit-order-btn" onclick="submitOrder()">
+                <span>📱</span> Complete Order on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Luxury Gadgets.<br>Elite Performance.</h1>
+            <p>Premium phones, laptops & accessories for those who demand the best.</p>
+            <a href="#products" class="hero-btn">Shop Now</a>
+        </div>
+        <div class="hero-image">
+            <img src="/WhatsApp Image 2026-02-28 at 00.55.03 (1).jpeg" style="border-radius: 50px;" alt="Luxury Gadget">
+        </div>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section id="products">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <div class="underline"></div>
+        </div>
+
+        <div class="products" id="productsContainer">
+            <!-- Products will be loaded dynamically from localStorage -->
+        </div>
+
+        <div class="more-products" id="moreProducts" style="margin-top: 50px;">
+            <div class="products" id="moreProductsContainer">
+                <!-- Additional products loaded dynamically -->
+            </div>
+        </div>
+
+        <button id="toggleProducts" class="view-btn">View All Products</button>
+    </section>
+
+    <!-- STATS SECTION -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3 class="counter" data-target="199">0</h3>
+                <p>Happy Clients</p>
+            </div>
+                        <div class="stat-card">
+                <h3 class="counter" data-target="4">0</h3>
+                <p>Years Experience</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="counter" data-target="1123">0</h3>
+                <p>Devices Sold</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials" id="testimonials">
+        <h2 class="section-title">What Our Customers Say</h2>
+        <div class="testimonial-track">
+            <div class="testimonial-card">
+                <div class="avatar">W</div>
+                <div class="stars">★★★★★</div>
+                <p class="review">The delivery was extremely fast and the gadget came sealed and original. The quality exceeded my expectations. Highly recommended.</p>
+                <div class="customer">
+                    <h4>Wale</h4>
+                    <span>Verified Buyer</span>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="avatar">A</div>
+                <div class="stars">★★★★★</div>
+                <p class="review">Excellent service and smooth communication. Everything works perfectly. I will definitely order again.</p>
+                <div class="customer">
+                    <h4>AbduLlah</h4>
+                    <span>Verified Buyer</span>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="avatar">I</div>
+                <div class="stars">★★★★★</div>
+                <p class="review">Original product, neat packaging, and zero issues. Very reliable store for gadgets.</p>
+                <div class="customer">
+                    <h4>Isaac</h4>
+                    <span>Verified Buyer</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section class="why-choose-us" id="why">
+        <h2 class="section-title">Why Choose Us</h2>
+        <div class="why-container">
+            <div class="why-card">
+                <div class="why-icon">🔒</div>
+                <h3>100% Original Products</h3>
+                <p>We sell only authentic gadgets sourced directly from trusted suppliers. No fakes. No compromises.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">🚚</div>
+                <h3>Fast & Reliable Delivery</h3>
+                <p>Quick processing and safe packaging ensure your device arrives on time and in perfect condition.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">🛠</div>
+                <h3>Warranty & Support</h3>
+                <p>Enjoy peace of mind with product warranty and dedicated after-sales support.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">💬</div>
+                <h3>Responsive Customer Care</h3>
+                <p>Our team is always available to assist you before and after your purchase.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+        <div class="cta-content">
+            <h2>Ready to Upgrade Your Device?</h2>
+            <p>Discover premium gadgets built for performance, reliability, and style.</p>
+            <a href="#products" class="cta-btn">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <h3>Eiddie Mich Gadget</h3>
+                <p>Premium gadgets, best service, delivered to you.</p>
+            </div>
+            <div class="footer-right">
+                <ul class="footer-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li><a href="#testimonials">Testimonials</a></li>
+                    <li><a href="#why">Why Us</a></li>
+                </ul>
+                <p>&copy; 2026 Eiddie Mich Gadget. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING WHATSAPP -->
+    <a href="https://wa.me/2349114725036" class="whatsapp-float" target="_blank">
+        <img src="https://img.icons8.com/color/48/000000/whatsapp--v1.png" alt="WhatsApp">
+    </a>
+
+    <script>
+        // =============================
+        // ADMIN PANEL FUNCTIONALITY
+        // =============================
+        
+        // Set your admin password here (CHANGE THIS!)
+        const ADMIN_PASSWORD = "Oyedeji100#";
+        
+        // Default products data
+        const defaultProducts = [
+            { id: 1, name: "iPhone 13 Pro Max", subtitle: "Brand New 128GB", price: 999, image: "/iphone_13_pro-removebg-preview.png", category: "phone" },
+            { id: 2, name: "Samsung S22 Ultra", subtitle: "Brand New", price: 1099, image: "/samsung_s22_ultra-removebg-preview.png", category: "phone" },
+            { id: 3, name: "iPhone 17 Pro Max", subtitle: "Brand New", price: 1599, image: "/iphone_17_pro_max-removebg-preview.png", category: "phone" },
+            { id: 4, name: "Dell Precision 5540", subtitle: "Brand New", price: 2200, image: "/Dell_Precision_5540-removebg-preview.png", category: "laptop" },
+            { id: 5, name: "Google Pixel 7 Pro", subtitle: "Brand New", price: 799, image: "/Google_Pixel_7_Pro-removebg-preview.png", category: "phone" },
+            { id: 6, name: "iPhone 15 Pro Max", subtitle: "Brand New", price: 1299, image: "/iphone_15_pro_max-removebg-preview.png", category: "phone" },
+            { id: 7, name: "HP Elitebook 830 G7", subtitle: "Brand New", price: 1399, image: "/14-inch_HP_Elitebook_830_G7-removebg-preview.png", category: "laptop" },
+            { id: 8, name: "Google Pixel 8 Pro", subtitle: "Brand New", price: 899, image: "/Google_Pixel_8_Pro-removebg-preview.png", category: "phone" },
+            { id: 9, name: "Samsung Galaxy Z-Flip", subtitle: "Brand New", price: 1199, image: "/Samsung_Galaxy_Z-Flip-removebg-preview.png", category: "phone" },
+            { id: 10, name: "iPhone 14 Pro", subtitle: "Brand New", price: 1099, image: "/iPhone_14_Pro-removebg-preview.png", category: "phone" },
+            { id: 11, name: "iPhone 11 Pro", subtitle: "Brand New", price: 699, image: "/iPhone_11_Pro-removebg-preview.png", category: "phone" },
+            { id: 12, name: "Samsung S25 FE", subtitle: "Brand New", price: 999, image: "/Samsung_S25_FE-removebg-preview.png", category: "phone" }
+        ];
+        
+        // Initialize products in localStorage if not exists
+        if (!localStorage.getItem('storeProducts')) {
+            localStorage.setItem('storeProducts', JSON.stringify(defaultProducts));
+        }
+        
+        // Get products from localStorage
+        function getProducts() {
+            return JSON.parse(localStorage.getItem('storeProducts')) || defaultProducts;
+        }
+        
+        // Save products to localStorage
+        function saveProducts(products) {
+            localStorage.setItem('storeProducts', JSON.stringify(products));
+        }
+        
+        // Render products on the main page
+        function renderStoreProducts() {
+            const products = getProducts();
+            const container = document.getElementById('productsContainer');
+            const moreContainer = document.getElementById('moreProductsContainer');
+            
+            // Clear existing
+            container.innerHTML = '';
+            moreContainer.innerHTML = '';
+            
+            // Show first 3 in main container, rest in more products
+            products.forEach((product, index) => {
+                const productHTML = `
+                    <div class="product" data-id="${product.id}" data-price="${product.price}">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/300x200/222/gold?text=${encodeURIComponent(product.name)}'">
+                        <h3>${product.name}</h3>
+                        <h3>${product.subtitle || 'Brand New'}</h3>
+                        <p class="price">$${product.price}</p>
+                        <button class="add-to-cart" data-name="${product.name}" data-price="${product.price}">Add to Cart</button>
+                    </div>
+                `;
+                
+                if (index < 3) {
+                    container.innerHTML += productHTML;
+                } else {
+                    moreContainer.innerHTML += productHTML;
+                }
+            });
+            
+            // Re-attach add to cart listeners
+            attachAddToCartListeners();
+        }
+        
+        // Admin Login Functions
+        function openAdminLogin() {
+            document.getElementById('loginModal').classList.add('show');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+        
+        function checkPassword() {
+            const input = document.getElementById('adminPassword').value;
+            if (input === ADMIN_PASSWORD) {
+                document.getElementById('loginModal').classList.remove('show');
+                document.getElementById('adminDashboard').classList.add('show');
+                loadAdminProducts();
+                updateAdminStats();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+        
+        function closeAdmin() {
+            document.getElementById('adminDashboard').classList.remove('show');
+        }
+        
+        // Load products in admin panel
+        function loadAdminProducts() {
+            const products = getProducts();
+            const list = document.getElementById('adminProductList');
+            list.innerHTML = '';
+            
+            products.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'admin-product-item';
+                item.innerHTML = `
+                    <div class="admin-product-info">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/60/222/gold?text=No+Image'">
+                        <div class="admin-product-details">
+                            <h4>${product.name}</h4>
+                            <p>$${product.price} - ${product.subtitle || 'Brand New'}</p>
+                        </div>
+                    </div>
+                    <div class="admin-product-actions">
+                        <button class="admin-btn-edit" onclick="editProduct(${product.id})">Edit</button>
+                        <button class="admin-btn-delete" onclick="deleteProduct(${product.id})">Delete</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        // Update admin stats
+        function updateAdminStats() {
+            const products = getProducts();
+            document.getElementById('totalProducts').textContent = products.length;
+            const totalValue = products.reduce((sum, p) => sum + p.price, 0);
+            document.getElementById('totalValue').textContent = '$' + totalValue.toLocaleString();
+        }
+        
+        // Add new product
+        document.getElementById('addProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const subtitle = document.getElementById('productSubtitle').value || 'Brand New';
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const category = document.getElementById('productCategory').value;
+            const imageFile = document.getElementById('productImage').files[0];
+            const imageURL = document.getElementById('productImageURL').value;
+            
+            let finalImage = imageURL;
+            
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    finalImage = e.target.result;
+                    saveNewProduct(name, subtitle, price, finalImage, category);
+                };
+                reader.readAsDataURL(imageFile);
+            } else if (imageURL) {
+                saveNewProduct(name, subtitle, price, imageURL, category);
+            }
+        });
+        
+        function saveNewProduct(name, subtitle, price, image, category) {
+            const products = getProducts();
+            const newId = Math.max(...products.map(p => p.id), 0) + 1;
+            
+            products.push({
+                id: newId,
+                name: name,
+                subtitle: subtitle,
+                price: price,
+                image: image,
+                category: category
+            });
+            
+            saveProducts(products);
+            
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.display = 'block';
+            setTimeout(() => successMsg.style.display = 'none', 3000);
+            
+            // Reset form
+            document.getElementById('addProductForm').reset();
+            
+            // Refresh displays
+            loadAdminProducts();
+            updateAdminStats();
+            renderStoreProducts();
+        }
+        
+        // Delete product
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                let products = getProducts();
+                products = products.filter(p => p.id !== id);
+                saveProducts(products);
+                loadAdminProducts();
+                updateAdminStats();
+                renderStoreProducts();
+            }
+        }
+        
+        // Edit product (simple prompt-based edit)
+        function editProduct(id) {
+            const products = getProducts();
+            const product = products.find(p => p.id === id);
+            
+            const newName = prompt('Product Name:', product.name);
+            if (newName === null) return;
+            
+            const newSubtitle = prompt('Subtitle:', product.subtitle);
+            if (newSubtitle === null) return;
+            
+            const newPrice = prompt('Price (USD):', product.price);
+            if (newPrice === null) return;
+            
+            product.name = newName;
+            product.subtitle = newSubtitle;
+            product.price = parseFloat(newPrice);
+            
+            saveProducts(products);
+            loadAdminProducts();
+            updateAdminStats();
+            renderStoreProducts();
+        }
+        
+        // Close login modal when clicking outside
+        document.getElementById('loginModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+        
+        // Enter key support for password
+        document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // =============================
+        // HAMBURGER MENU
+        // =============================
+        const hamburger = document.querySelector(".hamburger");
+        const navLinks = document.querySelector(".nav-links");
+        const overlay = document.querySelector(".overlay");
+
+        hamburger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            hamburger.classList.toggle("active");
+            navLinks.classList.toggle("active");
+            overlay.classList.toggle("active");
+        });
+
+        overlay.addEventListener("click", () => {
+            closeMenu();
+        });
+
+        function closeMenu() {
+            hamburger.classList.remove("active");
+            navLinks.classList.remove("active");
+            overlay.classList.remove("active");
+        }
+
+        document.querySelectorAll(".nav-links a").forEach(link => {
+            link.addEventListener("click", () => {
+                closeMenu();
+            });
+        });
+
+        // =============================
+        // VIEW ALL PRODUCTS TOGGLE
+        // =============================
+        const toggleBtn = document.getElementById("toggleProducts");
+        const moreProducts = document.getElementById("moreProducts");
+
+        toggleBtn.addEventListener("click", () => {
+            moreProducts.classList.toggle("show");
+            toggleBtn.textContent = moreProducts.classList.contains("show") ? "Show Less" : "View All Products";
+        });
+
+        // =============================
+        // CART FUNCTIONALITY
+        // =============================
+        let cart = [];
+        const cartIcon = document.getElementById("cart");
+        const cartSidebar = document.getElementById("cartSidebar");
+        const cartItemsList = document.getElementById("cartItems");
+        const cartCountEl = document.getElementById("cartCount");
+        const cartTotalEl = document.getElementById("cartTotal");
+        const closeCartBtn = document.querySelector(".close-cart");
+        let cartOpen = false;
+
+        // Open/Close Cart
+        cartIcon.addEventListener("click", () => {
+            cartOpen = !cartOpen;
+            cartSidebar.style.right = cartOpen ? "0" : "-400px";
+        });
+
+        closeCartBtn.addEventListener("click", () => {
+            cartOpen = false;
+            cartSidebar.style.right = "-400px";
+        });
+
+        // Attach Add to Cart Listeners
+        function attachAddToCartListeners() {
+            document.querySelectorAll(".add-to-cart").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    const product = this.closest(".product");
+                    const id = product.dataset.id;
+                    const name = this.dataset.name;
+                    const price = parseFloat(this.dataset.price);
+                    const img = product.querySelector("img").src;
+
+                    // Check if item already in cart
+                    const existingItem = cart.find(item => item.id === id);
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        cart.push({ id, name, price, img, quantity: 1 });
+                    }
+
+                    updateCart();
+                    
+                    // Animation feedback
+                    this.textContent = "Added! ✓";
+                    this.style.background = "#25D366";
+                    setTimeout(() => {
+                        this.textContent = "Add to Cart";
+                        this.style.background = "gold";
+                    }, 1500);
+                });
+            });
+        }
+
+        function updateCart() {
+            // Update count
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountEl.textContent = totalItems;
+
+            // Update list
+            cartItemsList.innerHTML = "";
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const li = document.createElement("li");
+                li.className = "cart-item";
+                li.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">$${item.price.toFixed(2)} each</div>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="updateQuantity(${index}, -1)">−</button>
+                        <span class="qty-display">${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                    </div>
+                    <span class="remove-item" onclick="removeFromCart(${index})">&times;</span>
+                `;
+                cartItemsList.appendChild(li);
+                total += item.price * item.quantity;
+            });
+
+            cartTotalEl.textContent = `$${total.toFixed(2)}`;
+        }
+
+        function updateQuantity(index, change) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // =============================
+        // CHECKOUT & PAYMENT
+        // =============================
+        const checkoutBtn = document.getElementById("checkoutBtn");
+        const paymentModal = document.getElementById("paymentModal");
+        const closePaymentBtn = document.querySelector(".close-payment");
+        const paymentTotalEl = document.getElementById("paymentTotal");
+
+        checkoutBtn.addEventListener("click", () => {
+            if (cart.length === 0) {
+                alert("Your cart is empty! Please add some products first.");
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            paymentTotalEl.textContent = `$${total.toFixed(2)}`;
+            
+            cartSidebar.style.right = "-400px";
+            cartOpen = false;
+            paymentModal.classList.add("show");
+        });
+
+        closePaymentBtn.addEventListener("click", () => {
+            paymentModal.classList.remove("show");
+        });
+
+        // Close modal when clicking outside
+        paymentModal.addEventListener("click", (e) => {
+            if (e.target === paymentModal) {
+                paymentModal.classList.remove("show");
+            }
+        });
+
+        // =============================
+        // COPY TO CLIPBOARD
+        // =============================
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = "Copied!";
+                btn.classList.add("copied");
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove("copied");
+                }, 2000);
+            });
+        }
+
+        // =============================
+        // RECEIPT UPLOAD
+        // =============================
+        let uploadedReceipt = null;
+
+        function handleReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert("File too large! Please upload an image under 5MB.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedReceipt = e.target.result;
+                document.getElementById("receiptImage").src = uploadedReceipt;
+                document.getElementById("receiptPreview").classList.add("show");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeReceipt() {
+            uploadedReceipt = null;
+            document.getElementById("receiptInput").value = "";
+            document.getElementById("receiptPreview").classList.remove("show");
+        }
+
+        // =============================
+        // SUBMIT ORDER TO WHATSAPP
+        // =============================
+        function submitOrder() {
+            const name = document.getElementById("customerName").value.trim();
+            const phone = document.getElementById("customerPhone").value.trim();
+            const email = document.getElementById("customerEmail").value.trim();
+            const address = document.getElementById("deliveryAddress").value.trim();
+
+            if (!name || !phone || !address) {
+                alert("Please fill in all required fields (Name, Phone, and Address).");
+                return;
+            }
+
+            if (!uploadedReceipt) {
+                alert("Please upload your payment receipt before submitting.");
+                return;
+            }
+
+            const btn = document.getElementById("submitOrderBtn");
+            btn.disabled = true;
+            btn.innerHTML = "<span>⏳</span> Processing...";
+
+            // Build order message
+            let message = `🛒 *NEW ORDER - EIDDIE MICH GADGET*\\n\\n`;
+            message += `👤 *Customer Details:*\\n`;
+            message += `Name: ${name}\\n`;
+            message += `Phone: ${phone}\\n`;
+            message += `Email: ${email || 'N/A'}\\n`;
+            message += `Address: ${address}\\n\\n`;
+            
+            message += `📦 *Order Items:*\\n`;
+            let total = 0;
+            cart.forEach((item, index) => {
+                message += `${index + 1}. ${item.name}\\n`;
+                message += `   Qty: ${item.quantity} x $${item.price.toFixed(2)} = $${(item.price * item.quantity).toFixed(2)}\\n`;
+                total += item.price * item.quantity;
+            });
+            message += `\\n💰 *Total: $${total.toFixed(2)}*\\n\\n`;
+            message += `✅ Payment receipt attached below.\\n`;
+            message += `Please confirm the order.`;
+
+            // Your WhatsApp number (change this to your actual number)
+            const ownerNumber = "2349114725046";
+            
+            // Encode message for URL
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappURL = `https://wa.me/${ownerNumber}?text=${encodedMessage}`;
+
+            // Store receipt in localStorage for reference (optional)
+            localStorage.setItem('lastOrderReceipt', uploadedReceipt);
+            localStorage.setItem('lastOrderDetails', JSON.stringify({
+                customer: { name, phone, email, address },
+                items: cart,
+                total: total,
+                date: new Date().toISOString()
+            }));
+
+            // Open WhatsApp
+            window.open(whatsappURL, "_blank");
+
+            // Reset after delay
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = "<span>📱</span> Complete Order on WhatsApp";
+                
+                // Clear cart
+                cart = [];
+                updateCart();
+                
+                // Close modal and reset form
+                paymentModal.classList.remove("show");
+                document.getElementById("customerName").value = "";
+                document.getElementById("customerPhone").value = "";
+                document.getElementById("customerEmail").value = "";
+                document.getElementById("deliveryAddress").value = "";
+                removeReceipt();
+                
+                alert("Order submitted! Please send the receipt image in the WhatsApp chat if it didn't attach automatically.");
+            }, 2000);
+        }
+
+        // =============================
+        // COUNTER ANIMATION
+        // =============================
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        const animateCounter = (counter) => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / speed;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(updateCount, 20);
+                } else {
+                    counter.innerText = target;
+                }
+            }
+            updateCount();
+        }
+
+        const statsSection = document.querySelector('.stats');
+        let started = false;
+
+        window.addEventListener('scroll', () => {
+            const sectionTop = statsSection.getBoundingClientRect().top;
+            const screenHeight = window.innerHeight;
+
+            if (!started && sectionTop < screenHeight - 100) {
+                counters.forEach(counter => animateCounter(counter));
+                started = true;
+            }
+        });
+
+        // =============================
+        // SMOOTH SCROLL
+        // =============================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // =============================
+        // INITIALIZE
+        // =============================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderStoreProducts();
+        });
+    </script>
+</body>
+</html>'''
+
+# Save the file
+with open('/mnt/kimi/output/eiddie_mich_gadget_store_admin.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("✅ Admin panel added successfully!")
+print("\n📁 File saved to: /mnt/kimi/output/eidd
